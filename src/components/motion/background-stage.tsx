@@ -6,6 +6,7 @@ import {
   useState,
   type CSSProperties,
 } from 'react';
+import { motion } from 'framer-motion';
 import { useScroll, useTransform } from 'framer-motion';
 import { backgrounds } from '@/content/backgrounds';
 
@@ -114,27 +115,33 @@ export function BackgroundStage() {
         .filter(({ section }) => mounted.has(section))
         .map((image) => {
           const isActive = active === image.section;
+          const showParallax = shouldParallax && isActive;
           return (
-            <Image
+            <motion.div
               key={image.key}
-              src={image.src}
-              alt=""
-              fill
-              sizes="100vw"
-              quality={70}
-              preload={image.key === 'hero'}
-              loading={image.key === 'hero' ? undefined : 'eager'}
-            data-active={active === image.section}
-            data-parallax={shouldParallax && isActive || undefined}
-            style={{
-              '--bg-position': image.position,
-              '--bg-mobile-position': image.mobilePosition,
-              ...(shouldParallax && isActive && {
-                transform: translateY,
-                willChange: 'transform',
-              }),
-            } as CSSProperties}
-            />
+              style={{
+                position: 'absolute',
+                inset: 0,
+                ...(showParallax && { y: translateY }),
+                willChange: showParallax ? 'transform' : undefined,
+              }}
+            >
+              <Image
+                src={image.src}
+                alt=""
+                fill
+                sizes="100vw"
+                quality={70}
+                preload={image.key === 'hero'}
+                loading={image.key === 'hero' ? undefined : 'eager'}
+                data-active={active === image.section}
+                data-parallax={showParallax || undefined}
+                style={{
+                  '--bg-position': image.position,
+                  '--bg-mobile-position': image.mobilePosition,
+                } as CSSProperties & Record<string, string>}
+              />
+            </motion.div>
           );
         })}
     </div>

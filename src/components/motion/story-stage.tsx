@@ -97,7 +97,6 @@ export function StoryStage({
     <section
       ref={section}
       className="scroll-story" data-bg-section="story"
-      data-theme="light"
       aria-labelledby="story-title"
     >
       <h2 id="story-title">{heading}</h2>

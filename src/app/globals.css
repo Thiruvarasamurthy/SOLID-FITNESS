@@ -97,23 +97,6 @@ a {
 .brand-logo-light {
   display: none;
 }
-[data-theme='light'] {
-  --background: var(--light-surface);
-  --surface: #ffffff;
-  --foreground: var(--light-ink);
-  --muted: var(--light-muted);
-  --accent-text: var(--accent-deep);
-  --focus: var(--accent-deep);
-  --control-border: #6c7178;
-  color: var(--foreground);
-  background: var(--background);
-}
-[data-theme='light'] .brand-logo-dark {
-  display: none;
-}
-[data-theme='light'] .brand-logo-light {
-  display: block;
-}
 .brand small {
   display: none;
   color: var(--muted);
@@ -346,6 +329,25 @@ a {
   padding-top: 64px;
   border-top: 1px solid var(--border);
 }
+.contact-details {
+  background: rgba(9, 11, 13, 0.78);
+  border: 1px solid var(--border);
+  padding: 24px;
+  min-width: 0;
+}
+.contact-details h3 {
+  color: var(--foreground);
+}
+.contact-details p,
+.contact-details a {
+  color: var(--foreground);
+}
+.contact-details .contact-actions .button {
+  color: var(--on-accent);
+}
+.contact-details .contact-actions .button-secondary {
+  color: var(--foreground);
+}
 .contact-actions {
   display: flex;
   flex-wrap: wrap;
@@ -471,7 +473,6 @@ a {
 .hero-copy .eyebrow {
   color: var(--foreground);
 }
-.hero-copy .button,
 .hero-copy .button-secondary,
 .site-header .contact-disabled,
 .site-header .brand small {
@@ -1135,7 +1136,7 @@ body:has(.privacy-page :focus) .sticky-whatsapp {
 }
 .story-nav a[aria-current='step'] {
   border-color: var(--accent-deep);
-  color: var(--accent-deep);
+  color: var(--accent-text);
 }
 .story-nav a:focus-visible {
   outline-offset: -3px;
@@ -1357,13 +1358,8 @@ body:has(.gallery :focus) .sticky-whatsapp {
   padding-inline: 20px;
   border: 1px solid var(--border);
 }
-<<<<<<< HEAD
 .pricing-note {
   color: var(--muted);
-=======
-.checkpoint .pricing-note {
-  color: var(--light-muted);
->>>>>>> origin/main
 }
 .plan-card {
   display: flex;

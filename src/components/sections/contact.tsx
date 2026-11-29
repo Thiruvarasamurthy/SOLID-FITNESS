@@ -16,7 +16,7 @@ export function Contact() {
       <p>{gymConfig.trial.terms}</p>
       <div className="contact-grid">
         <TrialForm />
-        <div>
+        <div className="contact-details">
           <h3>Contact the gym</h3>
           {gymConfig.contact.status === 'placeholder' && (
             <p>{gymConfig.contact.previewNote}</p>
