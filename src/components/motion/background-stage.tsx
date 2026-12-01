@@ -10,6 +10,8 @@ import { motion } from 'framer-motion';
 import { useScroll, useTransform } from 'framer-motion';
 import { backgrounds } from '@/content/backgrounds';
 
+const SWITCH_DELAY_MS = 250;
+
 export function BackgroundStage() {
   const [mounted, setMounted] = useState<ReadonlySet<string>>(
     () => new Set(['home']),
@@ -73,10 +75,16 @@ export function BackgroundStage() {
       },
       { rootMargin: '150% 0px' },
     );
+    // Switch only after a section has held the viewport middle briefly, so
+    // scrolling quickly past short sections never flickers through images.
+    let pending: ReturnType<typeof setTimeout> | undefined;
     const middle = new IntersectionObserver(
       (entries) => {
         for (const { target, isIntersecting } of entries) {
-          if (isIntersecting) setActive(target.getAttribute('data-bg-section')!);
+          if (!isIntersecting) continue;
+          const next = target.getAttribute('data-bg-section')!;
+          clearTimeout(pending);
+          pending = setTimeout(() => setActive(next), SWITCH_DELAY_MS);
         }
       },
       { rootMargin: '-45% 0px -45% 0px' },
@@ -86,6 +94,7 @@ export function BackgroundStage() {
       middle.observe(section);
     });
     return () => {
+      clearTimeout(pending);
       near.disconnect();
       middle.disconnect();
     };

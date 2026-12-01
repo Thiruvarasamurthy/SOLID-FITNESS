@@ -3,7 +3,6 @@ import { ClosingCta } from '@/components/sections/closing-cta';
 import { gymConfig } from '@/content/gym-config';
 import { exerciseGym, pageMetadata, serializeJsonLd } from '@/lib/seo';
 import { Location } from '@/components/sections/location';
-import { ScrollStory } from '@/components/sections/scroll-story';
 import { StatementReveal } from '@/components/motion/statement-reveal';
 import { Hero } from '@/components/sections/hero';
 import { Classes } from '@/components/sections/classes';
@@ -28,7 +27,6 @@ export default function Home() {
       />
       <BackgroundStage />
       <Hero />
-      <ScrollStory />
       {gymConfig.statement?.trim() && (
         <StatementReveal text={gymConfig.statement} />
       )}

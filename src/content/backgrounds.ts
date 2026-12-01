@@ -1,5 +1,5 @@
-type BackgroundKey = 'hero' | 'training' | 'plans' | 'questions' | 'visit' | 'closing';
-type BackgroundSection = 'home' | 'story' | 'pricing' | 'faq' | 'location' | 'closing';
+type BackgroundKey = 'hero' | 'plans' | 'questions' | 'closing';
+type BackgroundSection = 'home' | 'pricing' | 'faq' | 'closing';
 
 function background(key: BackgroundKey, section: BackgroundSection) {
   return {
@@ -15,10 +15,10 @@ function background(key: BackgroundKey, section: BackgroundSection) {
 }
 
 export const backgrounds = [
+  // Few, long stretches: FAQ + Contact share one image; Location, the closing
+  // CTA and the footer share the last, so the bottom of the page stays calm.
   background('hero', 'home'),
-  background('training', 'story'),
   background('plans', 'pricing'),
   background('questions', 'faq'),
-  background('visit', 'location'),
   background('closing', 'closing'),
 ] as const;

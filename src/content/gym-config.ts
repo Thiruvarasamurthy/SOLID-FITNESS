@@ -101,16 +101,11 @@ export const gymConfig = {
   // Owner-approved factual statement only; null omits the entire reveal.
   statement: null as string | null,
   story: {
-    heading: 'Plan your visit',
-    training: 'Training',
     plans: 'Plans',
-    visit: 'Visit',
-    chooseDuration: 'Choose a plan duration',
     ...units,
     total: 'Total plan price',
     enquire: 'Enquire about plan',
     directions: 'Get Directions',
-    locationDetails: 'View location details',
   },
   faqSection: {
     heading: 'Questions before your visit',

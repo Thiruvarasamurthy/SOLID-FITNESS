@@ -563,3 +563,15 @@ Lighthouse 13.6.0 was installed in a temporary directory outside the project and
 | Temporary indexable (`SITE_URL=https://example.com`) | `/privacy` | 100 | 100 | 100 | 100 |
 
 SEO 66 in the default build comes only from `is-crawlable`: the noindex that AGENTS.md requires is working. The default-build home page also flagged Total Blocking Time (median 320ms); the indexable runs did not, so the difference is likely run-to-run variance. Default home medians: LCP 0.79s, CLS 0, FCP 0.79s. The default noindex build was restored afterwards and verified in `.next`. A Lighthouse rerun on the approved deployed URL is still required before launch.
+
+## Owner change requests, 1 December 2026
+
+| Request | Change | Verification |
+| --- | --- | --- |
+| Remove the "Plan your visit" section | Removed the Training/Plans/Visit story (scroll-story, story-stage, story CSS, unused config keys, pin e2e test). The statement-reveal math moved to `lib/scroll-progress.ts` | Section absent from HTML; e2e 2/2 PASS |
+| Backgrounds change too fast near the bottom | Four stretches instead of six: hero, plans, FAQ+Contact, Location+closing CTA+footer. The footer previously faded to no image. Switches wait 250ms in the viewport middle; crossfade 1.2s. Unused training/visit images removed | Playwright scroll trace at 1280px: home → pricing → faq → closing. Perceived smoothness needs the owner's eye |
+| Navigation island buttons | Pill-shaped header buttons and Menu, 10px label/arrow gap, Plans/Visit in a recessed pill track with a visible hover, trial-button hover ring, quieter disabled Call, translucent blurred island | Screenshots at 1280 (default, link hover, trial hover) and 390px |
+| "Still have questions? WhatsApp" greyed out | No change: contact gating is intentional while the number is unverified (owner confirmed not yet verified) | — |
+| "Cache disabled" badge | No change: Next.js dev tools badge shown when the browser's DevTools "Disable cache" is on; dev server only | — |
+
+Checks: lint PASS, tsc PASS, Vitest 62/62 PASS, build PASS, e2e 2/2 PASS. Layout check: 30 combinations clean, and no focus hidden under the header. The default noindex, contacts-disabled build was restored. No commit.

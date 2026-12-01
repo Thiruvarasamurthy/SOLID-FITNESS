@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { useScroll } from 'framer-motion';
-import { revealedWordCount } from '@/lib/scroll-story';
+import { revealedWordCount } from '@/lib/scroll-progress';
 
 export function StatementReveal({ text }: { text: string }) {
   const ref = useRef<HTMLParagraphElement>(null);

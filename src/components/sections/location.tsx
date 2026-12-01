@@ -19,7 +19,7 @@ export function Location() {
       : null;
   return (
     <section
-      id="location" data-bg-section="location"
+      id="location" data-bg-section="closing"
       className="training location"
       aria-labelledby="location-title"
       tabIndex={-1}

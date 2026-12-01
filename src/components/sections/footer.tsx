@@ -59,7 +59,7 @@ export function Footer() {
       ? instagram
       : null;
   return (
-    <footer className="site-footer" data-bg-section="footer">
+    <footer className="site-footer" data-bg-section="closing">
       <div className="container">
         <div className="footer-grid">
           <div>
