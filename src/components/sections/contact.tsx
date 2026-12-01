@@ -5,6 +5,9 @@ import { ContactAction } from '@/components/ui/contact-action';
 import { TrialForm } from '@/components/sections/trial-form';
 
 export function Contact() {
+  const copy = gymConfig.contactSection;
+  // Show the number only when its links are enabled: confirmed, or explicit preview.
+  const showNumber = Boolean(contactLinks.call);
   return (
     <section
       id="contact" data-bg-section="faq"
@@ -17,26 +20,28 @@ export function Contact() {
       <div className="contact-grid">
         <TrialForm />
         <div className="contact-details">
-          <h3>Contact the gym</h3>
-          {gymConfig.contact.status === 'placeholder' && (
+          <h3>{copy.heading}</h3>
+          {showNumber && gymConfig.contact.status === 'placeholder' && (
             <p>{gymConfig.contact.previewNote}</p>
           )}
-          <p>
-            {gymConfig.contact.status === 'confirmed'
-              ? gymConfig.contact.phone
-              : gymConfig.contact.placeholder}
-          </p>
+          {showNumber && (
+            <p>
+              {gymConfig.contact.status === 'confirmed'
+                ? gymConfig.contact.phone
+                : gymConfig.contact.placeholder}
+            </p>
+          )}
           <div className="contact-actions">
             <CallButton />
             <ContactAction href={contactLinks.whatsapp}>
-              Enquire on WhatsApp ↗
+              {gymConfig.closing.whatsapp} <span aria-hidden="true">↗</span>
             </ContactAction>
           </div>
           <details id="contact-privacy" className="contact-privacy">
-            <summary>How your enquiry details are used</summary>
+            <summary>{copy.privacySummary}</summary>
             <p>{gymConfig.trial.privacy}</p>
             <a className="privacy-link" href="/privacy">
-              Read the full privacy notice
+              {copy.privacyLink}
             </a>
           </details>
         </div>

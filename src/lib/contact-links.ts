@@ -1,5 +1,6 @@
 import { gymConfig } from '@/content/gym-config';
 import { approvedTrainers } from '@/lib/trainers';
+import { fillTemplate } from '@/lib/format';
 
 export function createContactLinks(
   contact: {
@@ -35,10 +36,11 @@ export function createWhatsAppLink(message: string): string | null {
 export function createPlanWhatsAppLink(months: number): string | null {
   if (!gymConfig.plans.some((plan) => plan.months === months)) return null;
   return createWhatsAppLink(
-    gymConfig.contact.planMessage
-      .replace('{months}', String(months))
-      .replace('{name}', gymConfig.identity.name)
-      .replace('{branch}', gymConfig.identity.branch),
+    fillTemplate(gymConfig.contact.planMessage, {
+      months,
+      name: gymConfig.identity.name,
+      branch: gymConfig.identity.branch,
+    }),
   );
 }
 
@@ -47,10 +49,11 @@ export function createProgramWhatsAppLink(programName: string): string | null {
     return null;
   }
   return createWhatsAppLink(
-    gymConfig.contact.programMessage
-      .replace('{name}', () => gymConfig.identity.name)
-      .replace('{branch}', () => gymConfig.identity.branch)
-      .replace('{program}', () => programName),
+    fillTemplate(gymConfig.contact.programMessage, {
+      name: gymConfig.identity.name,
+      branch: gymConfig.identity.branch,
+      program: programName,
+    }),
   );
 }
 
@@ -58,9 +61,10 @@ export function createCoachingWhatsAppLink(trainerId: string): string | null {
   const trainer = approvedTrainers.find((entry) => entry.id === trainerId);
   if (!trainer) return null;
   return createWhatsAppLink(
-    gymConfig.contact.coachingMessage
-      .replace('{name}', () => gymConfig.identity.name)
-      .replace('{branch}', () => gymConfig.identity.branch)
-      .replace('{trainer}', () => trainer.name),
+    fillTemplate(gymConfig.contact.coachingMessage, {
+      name: gymConfig.identity.name,
+      branch: gymConfig.identity.branch,
+      trainer: trainer.name,
+    }),
   );
 }

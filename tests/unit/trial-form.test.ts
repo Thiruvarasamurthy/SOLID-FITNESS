@@ -53,6 +53,12 @@ describe('trial validation and message', () => {
       expect(validateTrial({ ...valid, mobile })).toEqual({});
     },
   );
+  it('strips one domestic trunk 0 from Indian numbers', () => {
+    const values = { ...valid, mobile: '079042 69276' };
+    expect(validateTrial(values)).toEqual({});
+    expect(createTrialMessage(values)).toContain('Mobile: 7904269276');
+    expect(validateTrial({ ...valid, mobile: '00' }).mobile).toBeTruthy();
+  });
   it('reports multiple errors and rejects an unknown plan', () => {
     expect(
       Object.keys(

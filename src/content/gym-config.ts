@@ -1,3 +1,5 @@
+import { formatRupees } from '@/lib/format';
+
 export type TrainingProgram = {
   id: string;
   name: string;
@@ -37,6 +39,12 @@ export type FaqItem = { id: string; question: string } & (
   | { status: 'unconfirmed'; answer: null }
 );
 
+export type NavigationItem = {
+  id: 'training' | 'plans' | 'trainers' | 'facility' | 'stories' | 'visit';
+  label: string;
+  href: `#${string}`;
+};
+
 export type SocialImage = {
   path: string;
   width: number;
@@ -59,11 +67,7 @@ const plans = [
   { id: 'six-months', months: 6, price: 5999 },
   { id: 'twelve-months', months: 12, price: 10999 },
 ];
-const rupees = new Intl.NumberFormat('en-IN', {
-  style: 'currency',
-  currency: 'INR',
-  maximumFractionDigits: 0,
-});
+const units = { month: 'month', months: 'months' };
 
 export const gymConfig = {
   identity: {
@@ -72,7 +76,6 @@ export const gymConfig = {
     city: 'Chennai',
     logo: {
       src: '/images/solid-fitness-logo.png',
-      lightSrc: '/images/solid-fitness-logo-original.png',
       width: 372,
       height: 132,
       alt: 'SOLID FITNESS',
@@ -103,8 +106,7 @@ export const gymConfig = {
     plans: 'Plans',
     visit: 'Visit',
     chooseDuration: 'Choose a plan duration',
-    month: 'month',
-    months: 'months',
+    ...units,
     total: 'Total plan price',
     enquire: 'Enquire about plan',
     directions: 'Get Directions',
@@ -131,7 +133,7 @@ export const gymConfig = {
         plans
           .map(
             (plan) =>
-              `${plan.months} ${plan.months === 1 ? 'month' : 'months'}: ${rupees.format(plan.price)} total`,
+              `${plan.months} ${plan.months === 1 ? units.month : units.months}: ${formatRupees(plan.price)} total`,
           )
           .join('; ') + '.',
     },
@@ -160,8 +162,51 @@ export const gymConfig = {
       answer: null,
     },
   ] satisfies FaqItem[],
+  contactSection: {
+    heading: 'Contact the gym',
+    call: 'Call',
+    unavailable: 'unavailable until the contact number is verified',
+    unavailableTitle: 'Contact number awaiting verification',
+    privacySummary: 'How your enquiry details are used',
+    privacyLink: 'Read the full privacy notice',
+  },
   trial: {
     heading: 'Request a trial',
+    formLabel: 'Trial enquiry',
+    labels: {
+      name: 'Name',
+      mobile: 'Mobile',
+      preferredTime: 'Preferred time (optional)',
+      plan: 'Plan (optional)',
+    },
+    required: '(required)',
+    noPlan: 'Not sure yet',
+    handoffNote:
+      'Continue opens WhatsApp in a new tab with an editable message. You must send it there; a trial is not booked by this form.',
+    availableNote: 'Enquire to confirm trial availability and terms.',
+    unavailableNote:
+      'Preview only: WhatsApp handoff is unavailable until the contact number is verified.',
+    noscript:
+      'Enable JavaScript to prepare a trial message, or use the contact links when available.',
+    errorsHeading: 'Please correct the following:',
+    errors: {
+      name: 'Enter your name (1–80 characters).',
+      mobile:
+        'Enter a valid mobile number with 8–15 digits; include your country code if outside India.',
+      preferredTime: 'Keep your preferred time within 120 characters.',
+      plan: 'Choose an available plan or leave this blank.',
+    },
+    messageLabels: {
+      name: 'Name',
+      mobile: 'Mobile',
+      preferredTime: 'Preferred time',
+      plan: 'Plan',
+    },
+    submit: 'Continue to WhatsApp',
+    fallbackLabel: 'If WhatsApp did not open, copy this message',
+    copy: 'Copy message',
+    copied: 'Message copied. Paste it into WhatsApp and send it.',
+    copyFailed: 'Copy unavailable. Select and copy the message above manually.',
     terms: 'Trial availability and terms to be confirmed.',
     privacy:
       'Your details stay in this page until you continue to WhatsApp. This site does not save your enquiry. You must send the message in WhatsApp; WhatsApp and the gym handle it from there. Staff retention details are still to be confirmed.',
@@ -194,24 +239,33 @@ export const gymConfig = {
     note: 'Inclusions and fee terms to be confirmed.',
   },
   hero: {
-    motion: {
-      pause: 'Pause decorative motion',
-      resume: 'Resume decorative motion',
-      unavailable: 'Static artwork',
-    },
     eyebrow: 'VELACHERY · CHENNAI',
+    branchPrefix: 'IN',
+    trialCta: 'Request a Trial',
+    whatsappCta: 'WhatsApp',
+    contactUnavailable:
+      'Contact actions are unavailable while the number awaits verification.',
     intro:
       'Find us on the second floor in Tansi Nagar, off Taramani Link Road. Get in touch to learn about membership plans.',
     trialNote: 'Trial availability and terms are still to be confirmed.',
-    image: {
-      src: '/images/hero-placeholder.svg',
-      width: 960,
-      height: 1080,
-      alt: 'Neutral placeholder for a future gym photograph',
-      caption: 'Gym photograph to be supplied',
-    },
   },
-  navigation: ['Training', 'Plans', 'Trainers', 'Facility', 'Stories', 'Visit'],
+  navigation: [
+    { id: 'training', label: 'Training', href: '#classes' },
+    { id: 'plans', label: 'Plans', href: '#pricing' },
+    { id: 'trainers', label: 'Trainers', href: '#trainers' },
+    { id: 'facility', label: 'Facility', href: '#gallery' },
+    { id: 'stories', label: 'Stories', href: '#testimonials' },
+    { id: 'visit', label: 'Visit', href: '#location' },
+  ] satisfies NavigationItem[],
+  navigationLabels: {
+    primary: 'Primary',
+    mobile: 'Mobile primary',
+    explore: 'Explore the gym',
+    trial: 'Request a trial',
+    menu: 'Menu',
+    close: 'Close',
+    home: 'home',
+  },
   training: {
     heading: 'Training',
     placeholder: 'Training programs to be confirmed',
@@ -243,7 +297,16 @@ export const gymConfig = {
   },
   location: {
     heading: 'Visit SOLID FITNESS',
-    hours: 'To be confirmed',
+    hoursLabel: 'Opening hours',
+    // Confirmed opening hours only; null shows the placeholder in preview and omits it in production.
+    hours: null as string | null,
+    hoursPlaceholder: 'To be confirmed',
+    businessLabel: 'View on Google Business',
+    mapTitle: 'location map',
+    mapNote: 'Loading the map connects to Google Maps.',
+    loadMap: 'Load map',
+    mapNoscript:
+      'Enable JavaScript to load the map, or use the address and directions link when available.',
     directionsUrl: null as string | null,
     googleBusinessUrl: null as string | null,
     embedUrl: null as string | null,
@@ -260,7 +323,15 @@ export const gymConfig = {
     socialImage: null as SocialImage | null,
     postalAddress,
   },
+  notFound: {
+    heading: 'Page not found',
+    text: 'This page does not exist. Return home to explore the gym.',
+    home: 'Home',
+  },
   privacy: {
+    back: 'Back to Home',
+    updatedLabel: 'Last updated',
+    returnLink: 'Return to trial form',
     title: 'Privacy and enquiry details',
     description:
       'How this website handles trial enquiries, WhatsApp handoff and optional Google Maps loading.',

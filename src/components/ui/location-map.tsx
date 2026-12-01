@@ -6,10 +6,12 @@ export function LocationMap({
   embedUrl,
   title,
   placeholder,
+  copy,
 }: {
   embedUrl: string | null;
   title: string;
   placeholder: string;
+  copy: { note: string; load: string; noscript: string };
 }) {
   const [loaded, setLoaded] = useState(false);
   const focusMap = useCallback((node: HTMLIFrameElement | null) => {
@@ -30,18 +32,15 @@ export function LocationMap({
           />
         ) : (
           <div className="map-placeholder">
-            <p>Loading the map connects to Google Maps.</p>
+            <p>{copy.note}</p>
             <button
               type="button"
               className="button"
               onClick={() => setLoaded(true)}
             >
-              Load map
+              {copy.load}
             </button>
-            <noscript>
-              Enable JavaScript to load the map, or use the address and
-              directions link when available.
-            </noscript>
+            <noscript>{copy.noscript}</noscript>
           </div>
         )
       ) : (

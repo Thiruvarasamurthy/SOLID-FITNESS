@@ -1,20 +1,11 @@
 import { gymConfig } from '@/content/gym-config';
 import { LocationMap } from '@/components/ui/location-map';
-
-function httpsUrl(value: string | null) {
-  if (!value) return null;
-  try {
-    const url = new URL(value);
-    return url.protocol === 'https:' && !url.username && !url.password
-      ? value
-      : null;
-  } catch {
-    return null;
-  }
-}
+import { httpsUrl } from '@/lib/format';
+import { isPreview } from '@/lib/preview';
 
 export function Location() {
   const location = gymConfig.location;
+  const hours = location.hours ?? (isPreview ? location.hoursPlaceholder : null);
   const directions = httpsUrl(location.directionsUrl);
   const business = httpsUrl(location.googleBusinessUrl);
   const candidate = httpsUrl(location.embedUrl);
@@ -37,24 +28,33 @@ export function Location() {
       <div className="location-grid">
         <div>
           <address>{gymConfig.address}</address>
-          <p className="location-hours">Opening hours: {location.hours}</p>
+          {hours && (
+            <p className="location-hours">
+              {location.hoursLabel}: {hours}
+            </p>
+          )}
           <div className="contact-actions">
             {directions && (
               <a className="button" href={directions}>
-                Get Directions
+                {gymConfig.story.directions}
               </a>
             )}
             {business && (
               <a className="button button-secondary" href={business}>
-                View on Google Business
+                {location.businessLabel}
               </a>
             )}
           </div>
         </div>
         <LocationMap
           embedUrl={verifiedEmbed}
-          title={`${gymConfig.identity.name} ${gymConfig.identity.branch} location map`}
+          title={`${gymConfig.identity.name} ${gymConfig.identity.branch} ${location.mapTitle}`}
           placeholder={location.mapPlaceholder}
+          copy={{
+            note: location.mapNote,
+            load: location.loadMap,
+            noscript: location.mapNoscript,
+          }}
         />
       </div>
     </section>

@@ -4,28 +4,22 @@ import Link from 'next/link';
 import { BrandLogo } from '@/components/ui/brand-logo';
 import { useRef, useState } from 'react';
 import { CallButton } from '@/components/ui/call-button';
-import { gymConfig } from '@/content/gym-config';
+import { gymConfig, type NavigationItem } from '@/content/gym-config';
 import { showTraining } from '@/lib/training';
 import { showTrainers } from '@/lib/trainers';
 import { showGallery } from '@/lib/gallery';
 import { showTestimonials } from '@/lib/testimonials';
 
-const navigation = gymConfig.navigation.filter(
-  (label) =>
-    (label !== 'Training' || showTraining) &&
-    (label !== 'Trainers' || showTrainers) &&
-    (label !== 'Facility' || showGallery) &&
-    (label !== 'Stories' || showTestimonials),
-);
-
-const sectionLinks: Record<string, string> = {
-  Training: '#classes',
-  Trainers: '#trainers',
-  Plans: '#pricing',
-  Facility: '#gallery',
-  Stories: '#testimonials',
-  Visit: '#location',
+const visible: Record<NavigationItem['id'], boolean> = {
+  training: showTraining,
+  plans: true,
+  trainers: showTrainers,
+  facility: showGallery,
+  stories: showTestimonials,
+  visit: true,
 };
+const navigation = gymConfig.navigation.filter((item) => visible[item.id]);
+const copy = gymConfig.navigationLabels;
 
 export function Navbar() {
   const [open, setOpen] = useState(false);
@@ -44,7 +38,7 @@ export function Navbar() {
         <Link
           href="/#main"
           className="brand"
-          aria-label={`${gymConfig.identity.name} home`}
+          aria-label={`${gymConfig.identity.name} ${copy.home}`}
         >
           <span className="brand-identity">
             <BrandLogo eager />
@@ -53,26 +47,16 @@ export function Navbar() {
             </small>
           </span>
         </Link>
-        <nav className="desktop-nav" aria-label="Primary">
-          {navigation.map((label) =>
-            sectionLinks[label] ? (
-              <Link key={label} href={`/${sectionLinks[label]}`}>
-                {label}
-              </Link>
-            ) : (
-              <span
-                key={label}
-                aria-disabled="true"
-                title="Available in a later section"
-              >
-                {label}
-              </span>
-            ),
-          )}
+        <nav className="desktop-nav" aria-label={copy.primary}>
+          {navigation.map((item) => (
+            <Link key={item.id} href={`/${item.href}`}>
+              {item.label}
+            </Link>
+          ))}
         </nav>
         <CallButton className="navbar-call" />
         <Link className="button trial-button" href="/#contact">
-          Request a trial <span aria-hidden="true">↗</span>
+          {copy.trial} <span aria-hidden="true">↗</span>
         </Link>
         <button
           ref={trigger}
@@ -81,7 +65,7 @@ export function Navbar() {
           aria-controls={open ? 'mobile-navigation' : undefined}
           onClick={() => setOpen(!open)}
         >
-          {open ? 'Close' : 'Menu'}{' '}
+          {open ? copy.close : copy.menu}{' '}
           <span aria-hidden="true">{open ? '−' : '+'}</span>
         </button>
       </div>
@@ -89,36 +73,28 @@ export function Navbar() {
         <nav
           id="mobile-navigation"
           className="mobile-nav container"
-          aria-label="Mobile primary"
+          aria-label={copy.mobile}
         >
-          <p>Explore the gym</p>
+          <p>{copy.explore}</p>
           <CallButton />
-          {navigation.map((label, index) =>
-            sectionLinks[label] ? (
-              <Link
-                key={label}
-                href={`/${sectionLinks[label]}`}
-                className="mobile-nav-link"
-                onClick={() => setOpen(false)}
-              >
-                <small>0{index + 1}</small>
-                {label}
-                <small aria-hidden="true">↗</small>
-              </Link>
-            ) : (
-              <span key={label} aria-disabled="true">
-                <small>0{index + 1}</small>
-                {label}
-                <small>Coming soon</small>
-              </span>
-            ),
-          )}
+          {navigation.map((item, index) => (
+            <Link
+              key={item.id}
+              href={`/${item.href}`}
+              className="mobile-nav-link"
+              onClick={() => setOpen(false)}
+            >
+              <small>{String(index + 1).padStart(2, '0')}</small>
+              {item.label}
+              <small aria-hidden="true">↗</small>
+            </Link>
+          ))}
           <Link
             className="button"
             href="/#contact"
             onClick={() => setOpen(false)}
           >
-            Request a trial ↗
+            {copy.trial} <span aria-hidden="true">↗</span>
           </Link>
         </nav>
       )}

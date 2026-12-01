@@ -56,7 +56,6 @@ export function StoryStage({
         !preference.matches &&
         height <= 560 &&
         canPinStory(innerWidth, innerHeight, height);
-      target.style.setProperty('--story-step', `560px`);
       // Select the focused panel in the same React batch that enables pinning.
       // Otherwise resize/hydration can make its controls inert before scroll runs.
       if (enabled) {
@@ -77,8 +76,15 @@ export function StoryStage({
       .querySelectorAll('.story-panel, .story-nav')
       .forEach((node) => resize.observe(node));
     const unsubscribe = scrollYProgress.on('change', (progress) => {
-      // Never let scrolling hide a focused radio, CTA or navigation choice.
-      if (enhanced.current && !root.contains(document.activeElement))
+      // Never let scrolling hide a keyboard-focused radio, CTA or navigation
+      // choice. Mouse clicks leave focus without :focus-visible, so scrolling
+      // continues to advance panels after a pointer interaction.
+      const focused = document.activeElement;
+      const keyboardFocusInside =
+        focused instanceof HTMLElement &&
+        root.contains(focused) &&
+        focused.matches(':focus-visible');
+      if (enhanced.current && !keyboardFocusInside)
         setActive(storyIndex(progress, panels.length));
     });
     schedule();
@@ -131,7 +137,6 @@ export function StoryStage({
                 className="story-panel"
                 data-active={active === index}
                 aria-label={panel.label}
-                aria-hidden={pinned && active !== index ? true : undefined}
                 inert={pinned && active !== index ? true : undefined}
               >
                 {panel.content}

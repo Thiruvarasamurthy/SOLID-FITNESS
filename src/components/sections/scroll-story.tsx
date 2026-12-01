@@ -2,12 +2,8 @@ import { gymConfig } from '@/content/gym-config';
 import { showTraining } from '@/lib/training';
 import { StoryStage } from '@/components/motion/story-stage';
 import { PlanEnquiryLink } from '@/components/ui/plan-enquiry-link';
-
-const rupees = new Intl.NumberFormat('en-IN', {
-  style: 'currency',
-  currency: 'INR',
-  maximumFractionDigits: 0,
-});
+import { formatRupees, httpsUrl } from '@/lib/format';
+import { durationLabel } from '@/lib/plans';
 
 function PlansPanel() {
   const copy = gymConfig.story;
@@ -25,10 +21,10 @@ function PlansPanel() {
               defaultChecked={index === 0}
             />
             <label htmlFor={`story-duration-${plan.id}`}>
-              {plan.months} {plan.months === 1 ? copy.month : copy.months}
+              {durationLabel(plan.months)}
             </label>
             <div className="story-plan-detail">
-              <p className="story-price">{rupees.format(plan.price)}</p>
+              <p className="story-price">{formatRupees(plan.price)}</p>
               <p>{copy.total}</p>
               <PlanEnquiryLink planId={plan.id}>{copy.enquire}</PlanEnquiryLink>
             </div>
@@ -70,18 +66,7 @@ export function ScrollStory() {
     label: copy.plans,
     content: <PlansPanel />,
   });
-  let directions: string | null = null;
-  try {
-    const candidate = new URL(gymConfig.location.directionsUrl ?? '');
-    if (
-      candidate.protocol === 'https:' &&
-      !candidate.username &&
-      !candidate.password
-    )
-      directions = candidate.href;
-  } catch {
-    /* Missing or invalid destinations remain omitted. */
-  }
+  const directions = httpsUrl(gymConfig.location.directionsUrl);
   panels.push({
     id: 'story-visit',
     label: copy.visit,

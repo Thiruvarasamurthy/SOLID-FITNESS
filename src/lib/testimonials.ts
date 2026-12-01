@@ -1,4 +1,5 @@
 import { gymConfig } from '@/content/gym-config';
+import { isPreview } from '@/lib/preview';
 
 export const approvedTestimonials = gymConfig.testimonials.filter(
   (story) =>
@@ -8,5 +9,4 @@ export const approvedTestimonials = gymConfig.testimonials.filter(
     story.source.trim().length > 0,
 );
 
-export const showTestimonials =
-  approvedTestimonials.length > 0 || process.env.NODE_ENV !== 'production';
+export const showTestimonials = approvedTestimonials.length > 0 || isPreview;

@@ -1,11 +1,11 @@
 import { gymConfig } from '@/content/gym-config';
 import { contactLinks } from '@/lib/contact-links';
 import { ContactAction } from '@/components/ui/contact-action';
+import { isPreview } from '@/lib/preview';
 
 export function Faq() {
   const questions = gymConfig.faq.filter(
-    (item) =>
-      item.status === 'confirmed' || process.env.NODE_ENV !== 'production',
+    (item) => item.status === 'confirmed' || isPreview,
   );
   if (questions.length === 0) return null;
 

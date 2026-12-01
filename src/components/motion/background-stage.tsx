@@ -29,28 +29,25 @@ export function BackgroundStage() {
   );
 
   useEffect(() => {
-    const checkCapabilities = () => {
-      setCapabilities({
-        desktop: window.matchMedia('(min-width: 1024px)').matches,
-        finePointer: window.matchMedia('(pointer: fine)').matches,
-        motionAllowed: !window.matchMedia(
-          '(prefers-reduced-motion: reduce)',
-        ).matches,
-      });
-    };
-    checkCapabilities();
     const mqDesktop = window.matchMedia('(min-width: 1024px)');
     const mqPointer = window.matchMedia('(pointer: fine)');
     const mqMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    // Media-query change events cover viewport resizes; no resize listener needed.
+    const checkCapabilities = () => {
+      setCapabilities({
+        desktop: mqDesktop.matches,
+        finePointer: mqPointer.matches,
+        motionAllowed: !mqMotion.matches,
+      });
+    };
+    checkCapabilities();
     mqDesktop.addEventListener('change', checkCapabilities);
     mqPointer.addEventListener('change', checkCapabilities);
     mqMotion.addEventListener('change', checkCapabilities);
-    window.addEventListener('resize', checkCapabilities);
     return () => {
       mqDesktop.removeEventListener('change', checkCapabilities);
       mqPointer.removeEventListener('change', checkCapabilities);
       mqMotion.removeEventListener('change', checkCapabilities);
-      window.removeEventListener('resize', checkCapabilities);
     };
   }, []);
 
@@ -58,49 +55,39 @@ export function BackgroundStage() {
     if (!('IntersectionObserver' in window)) return;
     const sections =
       document.querySelectorAll<HTMLElement>('[data-bg-section]');
-    let near: IntersectionObserver;
-    let middle: IntersectionObserver;
-    function observe() {
-      near?.disconnect();
-      middle?.disconnect();
-      const height = document.documentElement.clientHeight;
-      near = new IntersectionObserver(
-        (entries) => {
-          const arriving = entries.filter((entry) => entry.isIntersecting);
-          if (!arriving.length) return;
-          setMounted(
-            (previous) =>
-              new Set([
-                ...previous,
-                ...arriving.map(({ target }) =>
-                  target.getAttribute('data-bg-section')!,
-                ),
-              ]),
-          );
-          arriving.forEach(({ target }) => near.unobserve(target));
-        },
-        { rootMargin: `${height * 1.5}px 0px` },
-      );
-      middle = new IntersectionObserver(
-        (entries) => {
-          for (const { target, isIntersecting } of entries) {
-            if (isIntersecting)
-              setActive(target.getAttribute('data-bg-section')!);
-          }
-        },
-        { rootMargin: '-45% 0px -45% 0px' },
-      );
-      sections.forEach((section) => {
-        near.observe(section);
-        middle.observe(section);
-      });
-    }
-    observe();
-    window.addEventListener('resize', observe);
+    // Percentage margins track the viewport, so observers never need rebuilding.
+    const near = new IntersectionObserver(
+      (entries) => {
+        const arriving = entries.filter((entry) => entry.isIntersecting);
+        if (!arriving.length) return;
+        setMounted(
+          (previous) =>
+            new Set([
+              ...previous,
+              ...arriving.map(({ target }) =>
+                target.getAttribute('data-bg-section')!,
+              ),
+            ]),
+        );
+        arriving.forEach(({ target }) => near.unobserve(target));
+      },
+      { rootMargin: '150% 0px' },
+    );
+    const middle = new IntersectionObserver(
+      (entries) => {
+        for (const { target, isIntersecting } of entries) {
+          if (isIntersecting) setActive(target.getAttribute('data-bg-section')!);
+        }
+      },
+      { rootMargin: '-45% 0px -45% 0px' },
+    );
+    sections.forEach((section) => {
+      near.observe(section);
+      middle.observe(section);
+    });
     return () => {
       near.disconnect();
       middle.disconnect();
-      window.removeEventListener('resize', observe);
     };
   }, []);
 
@@ -134,8 +121,7 @@ export function BackgroundStage() {
                 quality={70}
                 preload={image.key === 'hero'}
                 loading={image.key === 'hero' ? undefined : 'eager'}
-                data-active={active === image.section}
-                data-parallax={showParallax || undefined}
+                data-active={isActive}
                 style={{
                   '--bg-position': image.position,
                   '--bg-mobile-position': image.mobilePosition,

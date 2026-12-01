@@ -508,3 +508,58 @@ Checks run: lint PASS, tsc PASS, Vitest PASS (44 tests, 3 files). Historical res
 Skill decisions: emil-design-eng informed immediate focus transfer on button replacement instead of network-timed focus, and retaining a scrollable keyboard-accessible disclosure without a focus trap. Impeccable informed matching Contact's heading rhythm and section spacing to existing sections and restoring documented 13px control typography. No broader redesign or unrelated fixes were applied.
 
 Both production builds PASS (NEXT_PUBLIC_CONTACT_PREVIEW=true and false, indexing false), exit 0 with no build errors/warnings. The first emitted Next's informational telemetry notice. In each mode, HTTP GET of an unknown path returned a real 404 with #main, Home and the expected gated WhatsApp output; home metadata omitted social image tags while config is null. Final build restored to contact preview false. No commit or deployment performed.
+
+## Review 04 fixes, 1 December 2026
+
+Source: docs/reviews/review-04.md. All items fixed except item 11: the plan repetition is intentional, because AGENTS.md authorizes the Training/Plans/Visit story alongside the full sections, so it was left as designed. Item 10 was limited by the single-config rule (see below). No prices, address, contact gating, preview flags or noindex behaviour changed.
+
+| Item | Change | Verification |
+| --- | --- | --- |
+| 1 | `npm ci` restored the locked `three`/`@types/three` install | typecheck and build PASS |
+| 2 | Deleted (owner approved): ribbon-experience, ribbon-renderer, cursor-trail, ribbon-fallback, lib/decorative-motion and its test, check-motion-bundle.mjs, ribbon/cursor/toggle/closing-art CSS, unused hero.motion/hero.image config, and the `three`/`@types/three` dependencies. AGENTS.md, design.md and architecture.md status lines updated | lint, tsc, build PASS; Vitest 66/66 (13 ribbon tests removed with the code) |
+| 3 | Number and preview note render only when contact links are enabled (confirmed, or explicit preview) | Production HTML: "79042" and the preview note absent; preview e2e PASS |
+| 4 | Space before the branch span; "IN" moved to config | Production H1 text "SOLID FITNESS IN Velachery." |
+| 5 | Sticky WhatsApp omitted when the link is disabled | Production HTML: no `.sticky-whatsapp` |
+| 6 | Copyright uses `'use cache'` + `cacheLife('days')` instead of `connection()` | Build: all routes ○ static, revalidate 1d |
+| 7 | Background observers use `150%` rootMargin; resize listeners removed | SOURCE REVIEW; scroll/resize behaviour BLOCKED (browser) |
+| 8 | Removed the `img[data-parallax] { transition: none }` rule so the crossfade runs | SOURCE REVIEW; visual BLOCKED |
+| 9 | Removed the never-shown light logo image, CSS rule and config path | Production HTML: original logo not referenced |
+| 10 | Partly done: navigation is now config data. Moving privacy text out of `gymConfig` would break the single-config rule, so it still ships to the client | — |
+| 12 | One plan link call per card; removed the constant `--story-step` write | build PASS |
+| 13 | The story scroll lock applies only to `:focus-visible` (keyboard) focus | e2e focus/pin test PASS; mouse/scroll behaviour BLOCKED |
+| 14 | `normalizeMobile` strips one domestic trunk 0 | New unit test PASS |
+| 15 | `location.hours` is nullable; the placeholder shows in preview only | Production HTML: "Opening hours" absent |
+| 16–18 | Display strings moved to gym-config. Shared `formatRupees`, `fillTemplate` (function replacer, all occurrences), `httpsUrl`, `isPreview` and `durationLabel` | New format unit tests PASS |
+| 19 | Removed unused CSS classes, merged `.checkpoint` and the eight sticky-hide rules; ribbon-related CSS kept pending item 2 | build PASS |
+| 20 | `sharp` declared as a devDependency (^0.35.6; lockfile changed only sharp/@img patch versions) | install PASS |
+| 21 | Removed `aria-hidden` that duplicated `inert` | e2e PASS |
+
+Checks run: lint PASS, tsc PASS, Vitest PASS (79 tests, 7 files), production build PASS, Playwright e2e PASS (3/3, contact-preview build). Lighthouse, 320–768px layout, frame rate and WebGL remain BLOCKED. No commit or deployment performed.
+
+### Browser layout check, 1 December 2026
+
+Playwright Chromium 1255 against the default production build (contacts disabled, noindex). It checked `/`, `/privacy` and a 404 path at 320, 375, 390, 768 and 1280px, with and without reduced motion (30 combinations), after scrolling each page through.
+
+| Check | Result |
+| --- | --- |
+| Horizontal overflow (document and per element) | PASS: none at any width |
+| Exactly one H1 per page | PASS |
+| Console/page errors | PASS: only the expected 404 resource log on the missing route |
+| Targets under 24px | One real failure: standalone privacy links were 17px tall. Fixed with a 44px `.privacy-link` min-height, then PASS on re-run. The 20×20 story radios pass via 44px labels and row spacing |
+| Keyboard: 60 Tabs at 375px, focus visible and not under the sticky header | PASS (the fixed skip link overlapping the header is by design) |
+| Playwright e2e (contact-preview build) | PASS 3/3 |
+
+Still BLOCKED: real-device testing, frame rate, 200% zoom / 400% reflow, and screen-reader testing. The final local build was restored to the default contacts-disabled, noindex configuration.
+
+### Lighthouse, 1 December 2026
+
+Lighthouse 13.6.0 was installed in a temporary directory outside the project and run against Playwright Chromium 1255 (headless). Settings: mobile form factor, simulated throttling, local `next start` production build. Three runs per page; medians reported. Local lab results only, not a deployed URL and not field data.
+
+| Build | Page | Performance | Accessibility | Best Practices | SEO |
+| --- | --- | --- | --- | --- | --- |
+| Default (noindex, contacts disabled) | `/` | 93 (93, 93, 94) | 100 | 100 | 66 |
+| Default (noindex, contacts disabled) | `/privacy` | 98 | 100 | 100 | 66 |
+| Temporary indexable (`SITE_URL=https://example.com`) | `/` | 100 | 100 | 100 | 100 |
+| Temporary indexable (`SITE_URL=https://example.com`) | `/privacy` | 100 | 100 | 100 | 100 |
+
+SEO 66 in the default build comes only from `is-crawlable`: the noindex that AGENTS.md requires is working. The default-build home page also flagged Total Blocking Time (median 320ms); the indexable runs did not, so the difference is likely run-to-run variance. Default home medians: LCP 0.79s, CLS 0, FCP 0.79s. The default noindex build was restored afterwards and verified in `.next`. A Lighthouse rerun on the approved deployed URL is still required before launch.

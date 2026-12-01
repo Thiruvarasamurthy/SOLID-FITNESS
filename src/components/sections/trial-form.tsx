@@ -9,6 +9,7 @@ import {
 } from 'react';
 import { gymConfig } from '@/content/gym-config';
 import { contactLinks, createWhatsAppLink } from '@/lib/contact-links';
+import { durationLabel } from '@/lib/plans';
 import {
   createTrialMessage,
   validateTrial,
@@ -18,12 +19,7 @@ import {
 
 const subscribe = () => () => {};
 const fields = ['name', 'mobile', 'preferredTime', 'plan'] as const;
-const labels = {
-  name: 'Name',
-  mobile: 'Mobile',
-  preferredTime: 'Preferred time (optional)',
-  plan: 'Plan (optional)',
-};
+const copy = gymConfig.trial;
 
 export function TrialForm() {
   const hydrated = useSyncExternalStore(
@@ -84,27 +80,19 @@ export function TrialForm() {
       ref={form}
       noValidate
       onSubmit={submit}
-      aria-label="Trial enquiry"
+      aria-label={copy.formLabel}
       aria-describedby="trial-handoff trial-availability"
     >
-      <p id="trial-handoff">
-        Continue opens WhatsApp in a new tab with an editable message. You must
-        send it there; a trial is not booked by this form.
-      </p>
+      <p id="trial-handoff">{copy.handoffNote}</p>
       <p id="trial-availability">
-        {enabled
-          ? 'Enquire to confirm trial availability and terms.'
-          : 'Preview only: WhatsApp handoff is unavailable until the contact number is verified.'}
+        {enabled ? copy.availableNote : copy.unavailableNote}
       </p>
       <noscript>
-        <p>
-          Enable JavaScript to prepare a trial message, or use the contact links
-          when available.
-        </p>
+        <p>{copy.noscript}</p>
       </noscript>
       {Object.keys(errors).length > 0 && (
         <div className="form-errors" role="alert">
-          <p>Please correct the following:</p>
+          <p>{copy.errorsHeading}</p>
           <ul>
             {fields
               .filter((field) => errors[field])
@@ -119,8 +107,8 @@ export function TrialForm() {
       {fields.map((field) => (
         <div className="form-field" key={field}>
           <label htmlFor={`trial-${field}`}>
-            {labels[field]}
-            {(field === 'name' || field === 'mobile') && ' (required)'}
+            {copy.labels[field]}
+            {(field === 'name' || field === 'mobile') && ` ${copy.required}`}
           </label>
           {field === 'plan' ? (
             <select
@@ -133,10 +121,10 @@ export function TrialForm() {
                 setMessage('');
               }}
             >
-              <option value="">Not sure yet</option>
+              <option value="">{copy.noPlan}</option>
               {gymConfig.plans.map((plan) => (
                 <option key={plan.id} value={plan.id}>
-                  {plan.months} {plan.months === 1 ? 'month' : 'months'}
+                  {durationLabel(plan.months)}
                 </option>
               ))}
             </select>
@@ -178,25 +166,23 @@ export function TrialForm() {
             if (details) details.open = true;
           }}
         >
-          How your enquiry details are used
+          {gymConfig.contactSection.privacySummary}
         </a>
       </p>
       <p>
         <a className="privacy-link" href="/privacy">
-          Read the full privacy notice
+          {gymConfig.contactSection.privacyLink}
         </a>
       </p>
       <button className="button" type="submit" disabled={!hydrated || !enabled}>
-        Continue to WhatsApp
+        {copy.submit}
       </button>
       <div role="status" aria-live="polite">
         {message && <p>{gymConfig.trial.handoff}</p>}
       </div>
       {message && (
         <div className="message-fallback">
-          <label htmlFor="prepared-message">
-            If WhatsApp did not open, copy this message
-          </label>
+          <label htmlFor="prepared-message">{copy.fallbackLabel}</label>
           <textarea
             ref={fallback}
             id="prepared-message"
@@ -210,19 +196,15 @@ export function TrialForm() {
             onClick={async () => {
               try {
                 await navigator.clipboard.writeText(message);
-                setCopyStatus(
-                  'Message copied. Paste it into WhatsApp and send it.',
-                );
+                setCopyStatus(copy.copied);
               } catch {
                 fallback.current?.focus();
                 fallback.current?.select();
-                setCopyStatus(
-                  'Copy unavailable. Select and copy the message above manually.',
-                );
+                setCopyStatus(copy.copyFailed);
               }
             }}
           >
-            Copy message
+            {copy.copy}
           </button>
           <p role="status">{copyStatus}</p>
         </div>

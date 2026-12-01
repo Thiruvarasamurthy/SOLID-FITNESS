@@ -1,8 +1,7 @@
 import { gymConfig, type GalleryImage } from '@/content/gym-config';
+import { isPreview } from '@/lib/preview';
 
 type GalleryDisplayImage = Omit<GalleryImage, 'rightsApproved'>;
-
-const preview = process.env.NODE_ENV !== 'production';
 
 function isApprovedLocalImage(image: GalleryImage) {
   return (
@@ -28,11 +27,11 @@ export const galleryImages =
     ? gymConfig.gallery.flatMap<GalleryDisplayImage>((image) =>
         isApprovedLocalImage(image)
           ? [image]
-          : preview
+          : isPreview
             ? [placeholder(image.id)]
             : [],
       )
-    : preview
+    : isPreview
       ? gymConfig.gallerySection.previewSlots.map(placeholder)
       : [];
 

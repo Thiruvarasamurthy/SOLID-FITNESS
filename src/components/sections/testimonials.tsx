@@ -14,7 +14,7 @@ export function Testimonials() {
       <h2 id="testimonials-title">{gymConfig.testimonialsSection.heading}</h2>
       {approvedTestimonials.length === 0 ? (
         <div className="training-placeholder">
-          <p className="eyebrow">Content placeholder</p>
+          <p className="eyebrow">{gymConfig.interface.placeholder}</p>
           <p>{gymConfig.testimonialsSection.placeholder}</p>
         </div>
       ) : (

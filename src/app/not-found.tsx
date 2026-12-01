@@ -1,17 +1,20 @@
 import Link from 'next/link';
 import { ContactAction } from '@/components/ui/contact-action';
 import { contactLinks } from '@/lib/contact-links';
+import { gymConfig } from '@/content/gym-config';
 
 export default function NotFound() {
   return (
     <main id="main" tabIndex={-1} className="container privacy-page">
-      <h1>Page not found</h1>
-      <p>This page does not exist. Return home to explore the gym.</p>
+      <h1>{gymConfig.notFound.heading}</h1>
+      <p>{gymConfig.notFound.text}</p>
       <div className="contact-actions">
         <Link href="/" className="button">
-          Home
+          {gymConfig.notFound.home}
         </Link>
-        <ContactAction href={contactLinks.whatsapp}>WhatsApp</ContactAction>
+        <ContactAction href={contactLinks.whatsapp}>
+          {gymConfig.hero.whatsappCta}
+        </ContactAction>
       </div>
     </main>
   );

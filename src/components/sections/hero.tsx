@@ -11,28 +11,27 @@ export function Hero() {
         <div className="hero-copy">
           <span className="eyebrow">{gymConfig.hero.eyebrow}</span>
           <h1 id="hero-title">
-            {gymConfig.identity.name}
-            <span>IN {gymConfig.identity.branch}.</span>
+            {gymConfig.identity.name}{' '}
+            <span>
+              {gymConfig.hero.branchPrefix} {gymConfig.identity.branch}.
+            </span>
           </h1>
           <p>{gymConfig.hero.intro}</p>
           <div className="hero-actions">
             <a className="button" href="#contact">
-              Request a Trial <span aria-hidden="true">↗</span>
+              {gymConfig.hero.trialCta} <span aria-hidden="true">↗</span>
             </a>
             <ContactAction
               href={contactLinks.whatsapp}
               className="button-secondary"
             >
-              WhatsApp <span aria-hidden="true">↗</span>
+              {gymConfig.hero.whatsappCta} <span aria-hidden="true">↗</span>
             </ContactAction>
             <CallButton />
           </div>
           <p className="hero-note">{gymConfig.hero.trialNote}</p>
           {!contactLinks.whatsapp && (
-            <p className="hero-note">
-              Contact actions are unavailable while the number awaits
-              verification.
-            </p>
+            <p className="hero-note">{gymConfig.hero.contactUnavailable}</p>
           )}
         </div>
       </HeroEntrance>

@@ -4,7 +4,6 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { GalleryTabs } from '@/components/ui/gallery-tabs';
 import { ClosingCta } from '@/components/sections/closing-cta';
-import { RibbonFallback } from '@/components/motion/ribbon-fallback';
 
 describe('horizontal gallery tab navigation', () => {
   it('wraps forward and backward', () => {
@@ -40,15 +39,8 @@ describe('horizontal gallery tab navigation', () => {
     expect(html.match(/First fixture/g)).toHaveLength(1);
     expect(html.match(/Second fixture/g)).toHaveLength(1);
   });
-  it('keeps closing actions real DOM links and ribbon paint IDs distinct', () => {
-    const html = renderToStaticMarkup(
-      createElement(
-        'div',
-        {},
-        createElement(RibbonFallback),
-        createElement(ClosingCta),
-      ),
-    );
+  it('keeps closing actions real DOM links', () => {
+    const html = renderToStaticMarkup(createElement(ClosingCta));
     expect(html).toContain('href="#contact"');
     expect(html).not.toContain('<canvas');
   });

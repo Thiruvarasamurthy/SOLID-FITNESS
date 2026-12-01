@@ -1,6 +1,6 @@
 # SOLID FITNESS design system
 
-Direction (authorized 18 November 2026): red/near-black athletic identity, off-white contrasting sections, and metallic white-to-deep-red ribbon arcs inspired by the new screenshots and recording. Adapt composition and motion only; never reuse reference code, copy, logos or assets. Phase 0 records the target; Phase 1 tokens and navigation are now implemented; clean transparent logo artwork remains pending.
+Direction (authorized 18 November 2026): red/near-black athletic identity, off-white contrasting sections, and metallic white-to-deep-red ribbon arcs inspired by the new screenshots and recording. Adapt composition and motion only; never reuse reference code, copy, logos or assets. Phase 0 records the target; Phase 1 tokens and navigation are now implemented; clean transparent logo artwork remains pending. Current state: the live ribbon shader, cursor trail and static ribbon artwork were removed on 1 December 2026 (review 04); the hero and sections use the decorative background stage instead. Ribbon guidance below is historical.
 
 ## Palette
 

@@ -1,17 +1,20 @@
-import { Suspense } from 'react';
+import { cacheLife } from 'next/cache';
 import { BrandLogo } from '@/components/ui/brand-logo';
-import { connection } from 'next/server';
 import { gymConfig } from '@/content/gym-config';
 import { showTraining } from '@/lib/training';
 import { showTrainers } from '@/lib/trainers';
 import { showGallery } from '@/lib/gallery';
 import { showTestimonials } from '@/lib/testimonials';
 import { contactLinks } from '@/lib/contact-links';
+import { httpsUrl } from '@/lib/format';
+import { isPreview } from '@/lib/preview';
 import { ContactAction } from '@/components/ui/contact-action';
 import { CallButton } from '@/components/ui/call-button';
 
+// Cached in the static shell and refreshed daily, instead of rendering per request.
 async function Copyright() {
-  await connection();
+  'use cache';
+  cacheLife('days');
   return (
     <>
       © {new Date().getFullYear()} {gymConfig.identity.name}
@@ -43,29 +46,18 @@ export function Footer() {
       label: gymConfig.footer.faq,
       href: '#faq',
       show: gymConfig.faq.some(
-        (item) =>
-          item.status === 'confirmed' || process.env.NODE_ENV !== 'production',
+        (item) => item.status === 'confirmed' || isPreview,
       ),
     },
     { label: gymConfig.footer.contactLink, href: '#contact', show: true },
     { label: gymConfig.footer.visit, href: '#location', show: true },
   ].filter((link) => link.show);
-  const instagram = gymConfig.social.instagramUrl;
-  let instagramUrl: string | null = null;
-  if (instagram) {
-    try {
-      const url = new URL(instagram);
-      if (
-        url.protocol === 'https:' &&
-        ['instagram.com', 'www.instagram.com'].includes(url.hostname) &&
-        !url.username &&
-        !url.password
-      )
-        instagramUrl = instagram;
-    } catch {
-      /* Omit invalid destinations. */
-    }
-  }
+  const instagram = httpsUrl(gymConfig.social.instagramUrl);
+  const instagramUrl =
+    instagram &&
+    ['instagram.com', 'www.instagram.com'].includes(new URL(instagram).hostname)
+      ? instagram
+      : null;
   return (
     <footer className="site-footer" data-bg-section="footer">
       <div className="container">
@@ -104,9 +96,7 @@ export function Footer() {
           </div>
         </div>
         <p className="footer-copyright">
-          <Suspense fallback={<>© {gymConfig.identity.name}</>}>
-            <Copyright />
-          </Suspense>
+          <Copyright />
         </p>
       </div>
     </footer>

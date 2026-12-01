@@ -1,6 +1,6 @@
 # SOLID FITNESS website architecture
 
-**Status:** Existing implementation through review 02 fixes; redesign Phase 1 theme/navigation and Phase 2 static-first ribbons/cursor implemented. Clean transparent logo remains pending. Phase 3 scoped story/theme and nullable statement are implemented. Phase 4 card/gallery/pricing/CTA/footer restyling is implemented. Phase 5 implementation and automated checks are complete; browser/performance acceptance and review-03 findings remain outstanding. Browser acceptance remains BLOCKED.
+**Status:** Existing implementation through review 02 fixes; redesign Phase 1 theme/navigation implemented; Phase 2 ribbons/cursor were implemented, then superseded by the decorative background stage and removed on 1 December 2026 (review 04, `three` uninstalled). Clean transparent logo remains pending. Phase 3 scoped story/theme and nullable statement are implemented. Phase 4 card/gallery/pricing/CTA/footer restyling is implemented. Phase 5 implementation and automated checks are complete; browser/performance acceptance and review-03 findings remain outstanding. Browser acceptance remains BLOCKED.
 **Date:** Originally 15 November 2026; redesign decisions updated 18 November 2026.
 **Inputs:** `AGENTS.md`, `docs/scope/scope.md`, `docs/scope/old-site-audit.md`, the supplied reel screenshots and video.
 

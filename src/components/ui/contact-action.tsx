@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { gymConfig } from '@/content/gym-config';
 
 export function ContactAction({
   href,
@@ -17,12 +18,12 @@ export function ContactAction({
         data-contact-channel={channel}
         className={`button contact-disabled ${className}`}
         aria-disabled="true"
-        title="Contact number awaiting verification"
+        title={gymConfig.contactSection.unavailableTitle}
       >
         {children}
         <span className="sr-only">
           {' '}
-          — unavailable until the contact number is verified
+          — {gymConfig.contactSection.unavailable}
         </span>
       </span>
     );

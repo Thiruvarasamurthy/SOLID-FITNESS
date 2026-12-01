@@ -4,13 +4,14 @@ import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { ContactAction } from '@/components/ui/contact-action';
 import { contactLinks } from '@/lib/contact-links';
+import { gymConfig } from '@/content/gym-config';
 
 export function StickyWhatsAppButton() {
   const pathname = usePathname();
   const [obstructsContact, setObstructsContact] = useState(false);
 
   useEffect(() => {
-    if (!('IntersectionObserver' in window)) return;
+    if (!contactLinks.whatsapp || !('IntersectionObserver' in window)) return;
     const visible = new Set<Element>();
     const observer = new IntersectionObserver((entries) => {
       for (const { target, isIntersecting } of entries) {
@@ -25,13 +26,14 @@ export function StickyWhatsAppButton() {
     return () => observer.disconnect();
   }, [pathname]);
 
-  if (obstructsContact) return null;
+  // A permanently disabled floating action is noise; omit it until WhatsApp is enabled.
+  if (!contactLinks.whatsapp || obstructsContact) return null;
   return (
     <ContactAction
       className="button sticky-whatsapp"
       href={contactLinks.whatsapp}
     >
-      WhatsApp <span aria-hidden="true">↗</span>
+      {gymConfig.hero.whatsappCta} <span aria-hidden="true">↗</span>
     </ContactAction>
   );
 }

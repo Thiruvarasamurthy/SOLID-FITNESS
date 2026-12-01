@@ -14,14 +14,16 @@ export default function PrivacyPage() {
     <main id="main" tabIndex={-1} className="container privacy-page">
       <article>
         <Link href="/" className="privacy-back">
-          Back to Home
+          {gymConfig.privacy.back}
         </Link>
         <h1>{gymConfig.privacy.title}</h1>
         <p>
           {gymConfig.identity.name} · {gymConfig.identity.branch},{' '}
           {gymConfig.identity.city}
         </p>
-        <p>Last updated: {gymConfig.privacy.updated}</p>
+        <p>
+          {gymConfig.privacy.updatedLabel}: {gymConfig.privacy.updated}
+        </p>
         <p>{gymConfig.privacy.description}</p>
         {gymConfig.privacy.sections.map((section) => (
           <section key={section.id} aria-labelledby={`privacy-${section.id}`}>
@@ -30,7 +32,7 @@ export default function PrivacyPage() {
           </section>
         ))}
         <Link className="button" href="/#contact">
-          Return to trial form
+          {gymConfig.privacy.returnLink}
         </Link>
       </article>
     </main>
